@@ -1,6 +1,6 @@
 # Polaris Marpelle
 
-**Snakes & Ladders (مارپله)** — a fully offline, single-file, bilingual (English / فارسی) board game for 2–4 players.
+**3D Snakes & Ladders (مارپله)** — a fully offline, single-file, bilingual (English / فارسی) 3D board game for 2–4 players, with a free-orbit camera and animated snakes that actually bite your pawn.
 
 ![Polaris Marpelle](PREVIEW.png)
 
@@ -16,8 +16,10 @@ Open `index.html` in any modern browser. No installation, no internet, no accoun
 - **Bot difficulty:** Easy / Normal / Hard changes only bot luck (bots roll low numbers more often on Easy, high numbers more often on Hard). Your dice are always fair.
 - **Bilingual:** English by default, one tap switches to فارسی with full RTL layout (the board itself always keeps its classic left-to-right numbering).
 - **Dark & light themes**, remembered between visits, plus a sound toggle (WebAudio effects, no audio files).
-- **Animations:** dice roll, pawn hopping square by square, ladder climbs, sliding down the snake's body, and a confetti win celebration.
-- **Responsive:** phone, tablet and desktop layouts; keyboard Space rolls the dice.
+- **Full 3D board:** numbered colored tiles, slithering animated snakes with heads, eyes and forked tongues, 3D ladders, classic Mench-style pawns in 4 colors, a trophy over square 100, trees, clouds and sparkles — all alive with idle animation.
+- **Free camera:** drag to orbit, scroll or pinch to zoom, right-drag to pan, plus Overview / Top / Side / Close-up preset views and an auto-rotate toggle.
+- **Animations:** 3D dice toss, pawn hopping square by square, ladder climbs rung by rung, and the snake **bite** — the snake rears up, lunges, grabs your pawn in its jaws and drags it down its body to the tail. Winning brings fireworks and 3D confetti.
+- **Responsive & smooth:** phone, tablet and desktop layouts with Android-stable viewport handling, capped pixel ratio, adaptive quality and shadows; keyboard Space rolls the dice.
 - **Private by design:** zero network requests, no tracking; only language/theme/sound preferences are stored locally.
 
 ## Rules
