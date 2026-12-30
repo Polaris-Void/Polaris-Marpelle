@@ -1,6 +1,6 @@
 # Polaris Marpelle
 
-**3D Snakes & Ladders (مارپله)** — a fully offline, single-file, bilingual (English / فارسی) 3D board game for 2–4 players, with a free-orbit camera and animated snakes that actually bite your pawn.
+**3D Snakes & Ladders (مارپله)** — a fully offline, single-file, bilingual (English / فارسی) 3D board game for 2–4 players, with a free-orbit camera and animated snakes that actually bite your pawn. It opens straight into the game (you vs 3 bots) in the Polaris Mench / Chess design language; match setup and preferences live inside the game.
 
 ![Polaris Marpelle](PREVIEW.png)
 
@@ -14,10 +14,10 @@ Open `index.html` in any modern browser. No installation, no internet, no accoun
 
 - **Modes:** play against 1–3 bots, or local multiplayer with 2–4 humans on one device.
 - **Bot difficulty:** Easy / Normal / Hard changes only bot luck (bots roll low numbers more often on Easy, high numbers more often on Hard). Your dice are always fair.
-- **Bilingual:** English by default, one tap switches to فارسی with full RTL layout (the board itself always keeps its classic left-to-right numbering).
+- **Bilingual:** English by default, one tap switches to فارسی with full RTL layout. Everything follows the language, including the numbers printed on the board squares (Persian digits ۰۱۲۳… in فارسی, Latin digits in English); the winding path itself keeps its classic direction.
 - **Dark & light themes**, remembered between visits, plus a sound toggle (WebAudio effects, no audio files).
-- **Full 3D board:** numbered colored tiles, slithering animated snakes with heads, eyes and forked tongues, 3D ladders, classic Mench-style pawns in 4 colors, a trophy over square 100, trees, clouds and sparkles — all alive with idle animation.
-- **Free camera:** drag to orbit, scroll or pinch to zoom, right-drag to pan, plus Overview / Top / Side / Close-up preset views and an auto-rotate toggle.
+- **Full 3D board:** numbered colored tiles, slithering animated snakes with heads, eyes and forked tongues, 3D ladders, classic Mench-style pawns in 4 colors, a solid gold trophy on a pedestal at square 100, trees, clouds and sparkles — all alive with idle animation.
+- **Free camera:** drag to orbit, scroll or pinch to zoom, right-drag to pan; the camera button cycles Overview / Top / Side / Close-up, with recenter, fullscreen, game-speed and auto-rotate controls in the top bar.
 - **Animations:** 3D dice toss, pawn hopping square by square, ladder climbs rung by rung, and the snake **bite** — the snake rears up, lunges, grabs your pawn in its jaws and drags it down its body to the tail. Winning brings fireworks and 3D confetti.
 - **Responsive & smooth:** phone, tablet and desktop layouts with Android-stable viewport handling, capped pixel ratio, adaptive quality and shadows; keyboard Space rolls the dice.
 - **Private by design:** zero network requests, no tracking; only language/theme/sound preferences are stored locally.
