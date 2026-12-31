@@ -4158,6 +4158,7 @@ en:{
     "Drag to orbit the camera · scroll or pinch to zoom · right-drag to pan.",
     "Camera button cycles Overview / Top / Side / Close-up; the target button recenters.",
     "Space rolls the dice on a human turn.",
+    "Keyboard: \u2190 \u2192 orbit \u00b7 \u2191 \u2193 tilt \u00b7 + and \u2212 zoom \u00b7 R recenters the camera.",
     "New Game and the gear open match setup inside the game — the board keeps running behind it."
   ]
 },
@@ -4209,6 +4210,7 @@ fa:{
     "با کشیدن دوربین را بچرخانید · اسکرول یا نیشگون برای زوم · راست‌کلیک و کشیدن برای جابه‌جایی.",
     "دکمهٔ دوربین نماهای کلی / از بالا / از کنار / نزدیک را عوض می‌کند؛ دکمهٔ نشانه دوربین را به مرکز برمی‌گرداند.",
     "کلید Space در نوبت انسان تاس می‌اندازد.",
+    "صفحه‌کلید: ← → چرخش دوربین · ↑ ↓ شیب · + و − زوم · R بازگشت دوربین به مرکز.",
     "«بازی جدید» و چرخ‌دنده تنظیمات را داخل خود بازی باز می‌کنند؛ صفحه پشت آن همچنان زنده است."
   ]
 }};
@@ -5018,7 +5020,7 @@ function init3D(){
   controls.enableDamping=true;controls.dampingFactor=.08;
   controls.minDistance=6.5;controls.maxDistance=34;
   controls.minPolarAngle=.10;controls.maxPolarAngle=1.42;
-  controls.screenSpacePanning=false;
+  controls.screenSpacePanning=false;controls.maxTargetRadius=7; /* pan can never lose the board */
   controls.autoRotateSpeed=.65;controls.zoomSpeed=.85;controls.rotateSpeed=.85;
   controls.touches={ONE:0,TWO:2}; /* ROTATE / DOLLY_PAN */
   controls.keys={LEFT:"",UP:"",RIGHT:"",DOWN:""};
@@ -5631,10 +5633,41 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape"){
     closeSetup(); $("rules").classList.remove("open");
     $("logDrawer").classList.remove("open"); $("speedPop").classList.remove("open");
+    return;
   }
-  if(e.code==="Space" && !$("rollBtn").disabled && !e.repeat &&
-     !$("setup").classList.contains("open") && !$("rules").classList.contains("open")){
-    e.preventDefault(); takeTurn();
+  if(e.ctrlKey||e.metaKey||e.altKey) return;   /* browser shortcuts stay the browser's */
+  const tag=e.target&&e.target.tagName;
+  if(/INPUT|TEXTAREA|SELECT/.test(tag||"")) return;
+  /* an open modal owns the keyboard (button activation + sheet scroll) */
+  if(document.querySelector(".modal.open")) return;
+  if(e.code==="Space" && tag!=="BUTTON" && !$("rollBtn").disabled && !e.repeat){
+    e.preventDefault(); takeTurn(); return;
+  }
+  /* camera keys, physical codes so a Persian layout works too
+     (same scheme as Chess/Mench): arrows orbit/tilt, +/\u2212 zoom, R recenter */
+  if(!controls||!camera) return;
+  const orbit=(dAz,dPol)=>{
+    camTween=null; if(autoRotateOn) setAutoRotate(false);
+    const sph=new T3.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    sph.theta+=dAz;
+    sph.phi=Math.max(controls.minPolarAngle,Math.min(controls.maxPolarAngle,sph.phi+dPol));
+    camera.position.setFromSpherical(sph).add(controls.target);
+    camera.lookAt(controls.target);
+  };
+  const zoom=f=>{
+    camTween=null; if(autoRotateOn) setAutoRotate(false);
+    const rel=camera.position.clone().sub(controls.target);
+    rel.setLength(Math.max(controls.minDistance,Math.min(controls.maxDistance,rel.length()*f)));
+    camera.position.copy(controls.target).add(rel);
+  };
+  switch(e.code){
+    case "ArrowLeft":  e.preventDefault(); orbit(.22,0); break;
+    case "ArrowRight": e.preventDefault(); orbit(-.22,0); break;
+    case "ArrowUp":    e.preventDefault(); orbit(0,-.12); break;
+    case "ArrowDown":  e.preventDefault(); orbit(0,.12); break;
+    case "Equal": case "NumpadAdd":      e.preventDefault(); zoom(.88); break;
+    case "Minus": case "NumpadSubtract": e.preventDefault(); zoom(1.14); break;
+    case "KeyR": if(!e.repeat) applyCamPreset("overview"); break;
   }
 });
 window.addEventListener("resize", measureTopbar, {passive:true});
