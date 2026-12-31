@@ -2,13 +2,15 @@
 
 **3D Snakes & Ladders (مارپله)** — a fully offline, single-file, bilingual (English / فارسی) 3D board game for 2–4 players, with a free-orbit camera and animated snakes that actually bite your pawn. It opens straight into the game (you vs 3 bots) in the Polaris Mench / Chess design language; match setup and preferences live inside the game.
 
+**▶ [Play online](https://polaris-void.github.io/Polaris-Marpelle/#lang=en)** · **⬇ [Download Polaris-Marpelle.html (V6)](https://github.com/Polaris-Void/Polaris-Marpelle/releases/download/V6/Polaris-Marpelle.html)**
+
 ![Polaris Marpelle](PREVIEW.png)
 
 ![Dark and light themes](PREVIEW-THEMES.png)
 
 ## Play
 
-Open `index.html` in any modern browser. No installation, no internet, no account — everything (including the Vazirmatn font) is embedded in the one file.
+Download `Polaris-Marpelle.html` from the V6 release above (or open `index.html` from this repository) in any modern browser. No installation, no internet, no account — everything (including the Vazirmatn font) is embedded in the one file.
 
 ## Features
 
