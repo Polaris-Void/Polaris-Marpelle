@@ -4437,9 +4437,14 @@ function cylBetween(a,b,r,mat,seg){
   return shadowed(m);
 }
 /* ---------- board top texture (numbers + accents, drawn once) ---------- */
-function boardTexture(){
-  const S=2048, cell=S/10, cv=document.createElement("canvas"); cv.width=cv.height=S;
-  const g=cv.getContext("2d");
+let boardTexSize=0, boardTexLang="", boardTexFont=false, boardUpgradeTimer=0;
+function boardFontReady(){
+  try{ return !document.fonts || document.fonts.check('900 54px Vazirmatn'); }catch(e){ return true; }
+}
+function boardTexture(size){
+  const S=size||2048, cell=204.8, cv=document.createElement("canvas"); cv.width=cv.height=S;
+  const g=cv.getContext("2d"); g.scale(S/2048,S/2048);
+  boardTexSize=S; boardTexLang=lang; boardTexFont=boardFontReady();
   for(let n=1;n<=100;n++){
     const {row,col}=cellXY(n), x=col*cell, y=(9-row)*cell;
     let fill;
@@ -4471,7 +4476,7 @@ function boardTexture(){
       const wt=lang==="fa"?"برنده":"WINNER";g.strokeText(wt,x+22,y+cell-30);g.fillText(wt,x+22,y+cell-30);}
   }
   const tex=new T3.CanvasTexture(cv);
-  tex.colorSpace="srgb"; tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  tex.colorSpace="srgb"; tex.anisotropy=Math.min(S>=2048?8:4,renderer.capabilities.getMaxAnisotropy());
   return tex;
 }
 /* ---------- snake tube geometry ---------- */
@@ -4845,7 +4850,7 @@ function buildScene(){
   themeMats.hemi=hemi;
   const sun=new T3.DirectionalLight("#ffe9bf",2.15);
   sun.position.set(9,17,8);sun.castShadow=true;
-  sun.shadow.mapSize.set(coarsePointer?1024:2048,coarsePointer?1024:2048);
+  sun.shadow.mapSize.set(1024,1024); /* upgraded to 2048 after reveal on fine pointers */
   sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;
   sun.shadow.camera.near=2;sun.shadow.camera.far=45;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;sun.shadow.radius=4;
   scene.add(sun);themeMats.sun=sun;
@@ -4886,7 +4891,7 @@ function buildScene(){
   }
   if(tiles.instanceColor)tiles.instanceColor.needsUpdate=true;
   scene.add(tiles);
-  topPlaneMat=new T3.MeshStandardMaterial({map:boardTexture(),transparent:true,roughness:.52,metalness:.02,polygonOffset:true,polygonOffsetFactor:-1});
+  topPlaneMat=new T3.MeshStandardMaterial({map:boardTexture(coarsePointer?768:1024),transparent:true,roughness:.52,metalness:.02,polygonOffset:true,polygonOffsetFactor:-1});
   const topPlane=new T3.Mesh(new T3.PlaneGeometry(10,10),topPlaneMat);
   topPlane.rotation.x=-Math.PI/2;topPlane.position.y=TILE_Y+0.012;topPlane.receiveShadow=true;
   scene.add(topPlane);
@@ -4994,12 +4999,22 @@ function buildDecor(){
   particlePts=new T3.Points(pgeo,new T3.PointsMaterial({color:"#ffd964",size:.11,map:getDotTexture(),transparent:true,opacity:.75,depthWrite:false,blending:2}));
   particlePts.frustumCulled=false;scene.add(particlePts);
 }
-function refreshBoardTexture(){
+function refreshBoardTexture(full){
   if(!topPlaneMat||!renderer)return;
+  const want=full?2048:Math.max(boardTexSize,coarsePointer?768:1024);
+  /* same language, same-or-bigger texture, font already in: nothing to redraw */
+  if(want<=boardTexSize && boardTexLang===lang && (boardTexFont||!boardFontReady()))return;
   const old=topPlaneMat.map;
-  topPlaneMat.map=boardTexture();
+  topPlaneMat.map=boardTexture(want);
   topPlaneMat.needsUpdate=true;
   if(old)old.dispose();
+}
+function scheduleBoardUpgrade(){
+  clearTimeout(boardUpgradeTimer);
+  boardUpgradeTimer=setTimeout(()=>{
+    const go=()=>refreshBoardTexture(true);
+    if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500}); else go();
+  },900);
 }
 function paintDome(){
   const dp=themeMats.domeGeo.attributes.position;
@@ -5114,7 +5129,8 @@ function init3D(){
     revealBoot(true);
     return;
   }
-  curDPR=dprCap(stageEl.clientWidth||800,stageEl.clientHeight||600);
+  const fullDPR=dprCap(stageEl.clientWidth||800,stageEl.clientHeight||600);
+  curDPR=Math.min(fullDPR,coarsePointer?1:1.25); /* light first frame; ramped up after reveal */
   renderer.setPixelRatio(curDPR);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=coarsePointer?1:2; /* PCF / PCFSoft */
@@ -5155,14 +5171,31 @@ let bootFrames=0,bootRevealed=false;
 function revealBoot(force){
   if(bootRevealed)return;bootRevealed=true;
   clearTimeout(window.__bootFailsafe);
-  const wait=force?0:Math.max(0,350-(performance.now()-(window.__bootT0||0)));
+  const wait=force?0:Math.max(0,140-(performance.now()-(window.__bootT0||0)));
   const fonts=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
-  Promise.race([fonts,new Promise(r=>setTimeout(r,800))]).then(()=>setTimeout(()=>{
+  Promise.race([fonts,new Promise(r=>setTimeout(r,300))]).then(()=>setTimeout(()=>{
     const d=document.documentElement;
     d.classList.add("ready");
     measureTopbar();
+    rampQuality();
     setTimeout(()=>{d.classList.remove("booting");const b=$("boot");if(b)b.remove();},420);
   },wait));
+}
+let qualityRamped=false;
+function rampQuality(){
+  if(qualityRamped||!renderer)return; qualityRamped=true;
+  /* staggered so no single post-reveal frame carries every upgrade */
+  setTimeout(()=>{ /* DPR to the full cap */
+    if(!renderer||!stageW)return;
+    const cap=dprCap(stageW,stageH);
+    if(cap>curDPR){ curDPR=cap; renderer.setPixelRatio(curDPR); renderer.setSize(stageW,stageH,false); }
+  },450);
+  scheduleBoardUpgrade();
+  if(!coarsePointer)setTimeout(()=>{ /* shadow map to full size */
+    const sun=themeMats.sun; if(!sun)return;
+    sun.shadow.mapSize.set(2048,2048);
+    if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; }
+  },1600);
 }
 function renderLoop(now){
   requestAnimationFrame(renderLoop);
@@ -5201,7 +5234,7 @@ function renderLoop(now){
     }else slowFrames=Math.max(0,slowFrames-2);
   }
   renderer.render(scene,camera);
-  if(!bootRevealed&&++bootFrames>=3)revealBoot(false);
+  if(!bootRevealed&&++bootFrames>=2)revealBoot(false);
 }
 function idleAnimate(time,dt){
   /* snakes slither + heads bob + tongues flick */
@@ -5678,7 +5711,7 @@ function applyLang(){
   $("ctrlList").innerHTML = t().ctrls.map(r=>`<li>${fmtText(r)}</li>`).join("");
   $("speedLbl").textContent = fmtText(SPEED+"×");
   renderDice(diceValue);
-  refreshBoardTexture();
+  if(boardTexLang!==lang){ const wasFull=boardTexSize>=2048; boardTexSize=0; refreshBoardTexture(wasFull); if(!wasFull&&bootRevealed)scheduleBoardUpgrade(); }
   renderLog(); renderTurn();
   if($("setup").classList.contains("open")) renderSetup();
   measureTopbar();
